@@ -42,9 +42,23 @@ export async function resolveShareToken(token) {
   const row = rows[0];
   if (new Date(row.expires_at) < new Date()) return { expired: true };
   if (row.user_status !== 'approuve') return { suspended: true };
+
+  let restaurantId = row.target_id;
+  let dishId = null;
+
+  if (row.target_type === 'produit' || row.target_type === 'dish') {
+    dishId = row.target_id;
+    const { rows: dishRows } = await query(`SELECT merchant_id FROM items WHERE id = $1`, [dishId]);
+    if (dishRows.length) {
+      restaurantId = dishRows[0].merchant_id;
+    }
+  }
+
   return {
     targetType: row.target_type,
     targetId: row.target_id,
+    restaurantId,
+    dishId,
     refCode: row.ref_code || row.user_email,
     expiresAt: row.expires_at,
   };
