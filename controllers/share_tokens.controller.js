@@ -2,6 +2,7 @@ import {
   createShareToken, listShareTokens, resolveShareToken, deleteShareToken,
   createProductRequest, listProductRequests,
 } from '../services/share_tokens.service.js';
+import { getUserById } from '../services/auth.service.js';
 
 // POST /api/share-tokens — créer un token (ambassadeur approuvé ou admin)
 export async function createToken(req, res) {
@@ -12,11 +13,17 @@ export async function createToken(req, res) {
   if (!['boutique', 'produit'].includes(targetType)) {
     return res.status(400).json({ message: 'targetType doit être boutique ou produit' });
   }
+  
+  const currentUser = await getUserById(req.user.id);
+  if (!currentUser) {
+    return res.status(401).json({ message: 'Utilisateur introuvable' });
+  }
+
   // Vérifier que l'utilisateur est ambassadeur approuvé ou admin
-  if (req.user.role !== 'admin' && req.user.role !== 'ambassadeur') {
+  if (currentUser.role !== 'admin' && currentUser.role !== 'ambassadeur') {
     return res.status(403).json({ message: 'Accès réservé aux ambassadeurs' });
   }
-  if (req.user.role === 'ambassadeur' && req.user.status !== 'approuve') {
+  if (currentUser.role === 'ambassadeur' && currentUser.status !== 'approuve') {
     return res.status(403).json({ message: 'Votre compte doit être approuvé pour partager des liens' });
   }
   const result = await createShareToken({

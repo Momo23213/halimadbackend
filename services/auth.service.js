@@ -20,7 +20,7 @@ export async function comparePassword(password, hash) {
 
 export function createToken(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, role: user.role }, 
+    { id: user.id, email: user.email, role: user.role, status: user.status }, 
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN },
   );
