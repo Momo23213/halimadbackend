@@ -49,7 +49,7 @@ export async function resolveShareToken(token) {
   if (row.target_type === 'produit' || row.target_type === 'dish') {
     dishId = row.target_id;
     const { rows: dishRows } = await query(`SELECT merchant_id FROM items WHERE id = $1`, [dishId]);
-    if (dishRows.length) {
+    if (dishRows.length){
       restaurantId = dishRows[0].merchant_id;
     }
   }
