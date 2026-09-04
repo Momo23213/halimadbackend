@@ -13,6 +13,7 @@ function mapOrder(dbOrder) {
     dishImage: dbOrder.image_url,
     quantity: dbOrder.qty,
     unitPriceGNF: dbOrder.unit_price_gnf,
+    unitPriceWholesaleGNF: dbOrder.unit_price_wholesale_gnf || 0,
     totalGNF: dbOrder.total_gnf,
     buyerId: dbOrder.buyer_id,
     buyerName: dbOrder.buyer_name,
@@ -26,6 +27,7 @@ function mapOrder(dbOrder) {
     driverId: dbOrder.driver_id,
     driverEmail: dbOrder.driver_email,
     status: dbOrder.status,
+    archived: dbOrder.archived || false,
     feeLivreurGNF: dbOrder.fee_livreur_gnf,
     commissionHalimadPct: Number(dbOrder.commission_halimad_pct),
     commissionAmbassadeurPct: Number(dbOrder.commission_ambassadeur_pct),
@@ -148,6 +150,7 @@ export async function updateOrder(id, body, user) {
     driver_email: 'driver_email',
     ambassadorEmail: 'ambassador_email',
     ambassador_email: 'ambassador_email',
+    archived: 'archived',
   };
 
   for (const [bodyKey, dbKey] of Object.entries(fieldMapping)) {
@@ -170,4 +173,13 @@ export async function updateOrder(id, body, user) {
   
   const updatedOrder = await Order.findByPk(id);
   return updatedOrder ? mapOrder(updatedOrder) : null;
+}
+
+// Archive toutes les commandes livrées (vider le tableau de bord)
+export async function archiveDeliveredOrders() {
+  const [count] = await Order.update(
+    { archived: true },
+    { where: { status: 'livree', archived: false } }
+  );
+  return count;
 }

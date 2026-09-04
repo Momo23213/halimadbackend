@@ -7,5 +7,6 @@ router.use(requireAuth);
 router.get('/', ordersController.listOrders);
 router.post('/', ordersController.createOrder);
 router.patch('/:id', ordersController.updateOrder);
+router.post('/archive', ordersController.archiveOrders);
 
 export default router;
